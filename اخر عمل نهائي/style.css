@@ -1,0 +1,131 @@
+/* --- التنسيق الأساسي للجسم --- */
+body {
+  font-family: tahoma;
+  background: #0f2027;
+  display: flex;
+  justify-content: center;
+  color: white;
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* --- تنسيق البطاقات (Cards) --- */
+.card {
+  background: #000000aa;
+  padding: 20px;
+  border-radius: 15px;
+  width: 95%;
+  max-width: 500px;
+  position: relative;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* --- الواجهة الأولى: النجوم والعناوين --- */
+.page:first-child h1::before, .page:first-child h1::after,
+.page:first-child h2::before, .page:first-child h2::after,
+.page:first-child h3::before, .page:first-child h3::after {
+  content: " ★ ";
+  color: white !important;
+  font-size: 20px;
+}
+
+.page:first-child h1, .page:first-child h2, .page:first-child h3 {
+  font-family: 'Times New Roman', serif !important;
+  font-size: 26px;
+  color: #FFD700 !important;
+  text-shadow: 2px 2px 4px #000;
+  text-align: center;
+}
+
+.page:first-child button {
+  font-family: 'Arial Black', sans-serif !important;
+  font-size: 20px !important;
+  background: linear-gradient(to bottom, #1abc9c, #16a085) !important;
+  border: 2px solid white !important;
+  letter-spacing: 2px;
+}
+
+.page:first-child .card {
+  border: 2px solid rgba(255, 215, 0, 0.4);
+  box-shadow: 0 0 20px rgba(26, 188, 156, 0.3);
+}
+
+/* --- الواجهة الثانية: مدخلات البيانات الذهبية --- */
+.page:nth-child(2) .card {
+  border: 2px solid rgba(255, 215, 0, 0.4) !important;
+}
+
+.page:nth-child(2) input {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 215, 0, 0.2) !important;
+  border-right: 4px solid #FFD700 !important;
+  color: #ffffff !important;
+  font-weight: bold;
+  height: 45px;
+  padding-right: 15px !important;
+  margin: 5px 0;
+  width: 100%;
+  border-radius: 5px !important;
+  transition: all 0.4s ease;
+}
+
+.page:nth-child(2) input:focus {
+  background: rgba(255, 215, 0, 0.1) !important;
+  border-right: 8px solid #FFD700 !important;
+  outline: none !important;
+}
+
+/* --- الواجهة الثالثة: سجل الدرجات والأزرار --- */
+.page:nth-child(3) .card {
+  border: 2px solid rgba(255, 215, 0, 0.4) !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  min-height: 400px;
+}
+
+/* الأزرار الجديدة: تم زحزحتها للداخل 25px لعدم التداخل */
+.action-buttons {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    display: flex;
+    gap: 10px;
+    z-index: 1000;
+}
+
+.action-buttons button {
+    width: 35px;
+    height: 35px;
+    border-radius: 5px;
+    border: 1px solid #FFD700;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+}
+
+.action-buttons button:hover {
+    background: #FFD700;
+    color: black;
+}
+
+/* --- الجداول وتلوين الدرجات --- */
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th, td { border: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; }
+
+#table td:first-child { color: #1abc9c !important; } /* اسم الطالب تركوازي */
+#table td:nth-child(2) { color: #ffffff !important; } /* المجموع أبيض */
+
+/* إخفاء العناصر عند الطباعة */
+@media print {
+    .action-buttons, button, input, .footer, .nav-tabs {
+        display: none !important;
+    }
+    .card { border: none !important; box-shadow: none !important; background: white !important; color: black !important; }
+    td, th { color: black !important; border: 1px solid #ccc !important; }
+}

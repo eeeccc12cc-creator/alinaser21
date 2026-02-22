@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة درجات الطلبة</title>
+
+<style>
+:root {
+  --bg: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  --accent: #1f6f8b;
+  --accent2: #29a4c6;
+  --gold: #FFD700;
+  --fail: #ff4d4d; 
+  --weak: #ffa500; 
+  --process: #ffff00; 
+  --pass: #00ff00; 
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Tahoma", sans-serif;
+  background: var(--bg);
+  color: #fff;
+  direction: rtl;
+  min-height: 100vh;
+}
+
+.app {
+  width: 100%;
+  max-width: 600px;
+  padding: 15px;
+  margin: auto;
+}
+
+.page { display: none; opacity: 0; transition: all 0.4s ease; }
+.page.active { display: block; opacity: 1; }
+
+.card {
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  position: relative;
+  margin-bottom: 50px;
+}
+
+#page3 .card {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+.logo {
+  width: 90px;
+  height: 90px;
+  display: block;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.center { text-align: center; }
+
+h1 { color: var(--gold); font-size: 22px; }
+h2 { font-size: 18px; margin: 10px 0; }
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 5px;
+}
+button:hover { background: var(--accent2); }
+.btn-delete { background: #d9534f; }
+.btn-nav { background: var(--gold); color: #000; font-weight: bold; width: 100%; margin-top: 15px; }
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+.table-container { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  background: rgba(255,255,255,0.05);
+}
+th, td {
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+}
+th { background: rgba(0,0,0,0.3); color: var(--gold); }
+
+.action-buttons {
+    position: absolute;
+    top: 25px;    
+    left: 25px;   
+    display: flex;
+    gap: 10px;
+}
+.btn-icon {
+    width: 35px;
+    height: 35px;
+    padding: 0;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,215,0,0.2);
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin: 20px 0;
+}
+.stat-box {
+  background: rgba(255,255,255,0.1);
+  padding: 10px;
+  border-radius: 10px;
+  width: 30%;
+  text-align: center;
+}
+
+.footer-dev {
+  position: fixed;
+  bottom: 8px;
+  right: 12px;
+  font-size: 14px;
+  color: var(--gold);
+  font-weight: bold;
+  text-shadow: 0 0 5px #000;
+  z-index: 100;
+}
+
+@media print {
+    .btn-nav, .btn-delete, button, input, .footer-dev, .action-buttons, #search { display: none !important; }
+    body { background: white !important; color: black !important; }
+    .card { background: white !important; color: black !important; box-shadow: none; border: 1px solid #ccc; }
+    th { color: black !important; }
+}
+
+canvas { max-width: 300px; margin: 20px auto; display: block; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 10px;}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div id="page1" class="page active center">
+    <div class="card">
+      <img src="qaz.jpg" alt="شعار الجامعة" class="logo">
+      <h1>جامعة الإمام جعفر الصادق</h1>
+      <h2>فرع النجف الأشرف</h2>
+      <h3>هندسة تقنيات الحاسوب</h3>
+      <br>
+      <button style="width: 200px; font-size: 18px;" onclick="showPage('page2')">تسجيل دخول</button>
+    </div>
+  </div>
+
+  <div id="page2" class="page">
+    <div class="card center">
+      <h2>إضافة درجات الطالب</h2>
+      <input type="text" id="name" placeholder="اسم الطالب الكامل">
+      <input type="number" id="mid" placeholder="مد نظري من 10" max="10">
+      <input type="number" id="quiz" placeholder="الكوز /10">
+      <input type="number" id="attendance" placeholder="الحضور /10">
+      <input type="number" id="reports" placeholder="التقارير /10">
+      <input type="number" id="midPractical" placeholder="المد العملي /10">
+      <input type="number" id="finalTheory" placeholder="الفاينل النظري /30">
+      <input type="number" id="finalPractical" placeholder="الفاينل العملي /20">
+      
+      <button id="addBtn" class="btn-nav" style="background-color: #27ae60; color: white;" onclick="saveStudent()">حفظ البيانات</button>
+      
+      <hr>
+      <h3>إحصائيات النجاح والرسوب</h3>
+      <div class="stats">
+        <div class="stat-box">الطلبة<br><span id="totalStudents">0</span></div>
+        <div class="stat-box" style="color: #00ff00;">ناجحين<br><span id="passed">0</span></div>
+        <div class="stat-box" style="color: #ff4d4d;">راسبين<br><span id="failed">0</span></div>
+      </div>
+
+      <canvas id="chart"></canvas>
+      
+      <button class="btn-nav" onclick="showPage('page3')">انتقال إلى سجل الأسماء ⬅️</button>
+      
+      <button onclick="showPage('page1')" class="btn-nav" style="background-color: #555; color: white;">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div id="page3" class="page">
+    <div class="card center">
+      <div class="action-buttons">
+          <button class="btn-icon" onclick="window.print()" title="طباعة">🖨️</button>
+          <button class="btn-icon" onclick="shareAsPDF()" title="مشاركة السجل">🔗</button>
+      </div>
+      <button onclick="showPage('page2')" style="float: right;">رجوع</button>
+      <h2>سجل درجات الطلبة</h2>
+      
+      <input type="text" id="search" placeholder="🔍 ابحث عن اسم طالب..." onkeyup="renderTable()">
+      
+      <div class="table-container">
+        <table id="studentsTable">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>المجموع</th>
+              <th>التقدير</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-dev">بإشراف د.م.محمد عبدالجبار</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let students = JSON.parse(localStorage.getItem("students")) || [];
+let editId = null;
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  if(pageId === 'page2' || pageId === 'page3') renderTable();
+}
+
+function getGrade(total) {
+  if(total <= 39) return "راسب";
+  if(total <= 44) return "ضعيف";
+  if(total <= 49) return "قيد المعالجة";
+  if(total <= 59) return "مقبول";
+  if(total <= 69) return "متوسط";
+  if(total <= 79) return "جيد";
+  if(total <= 89) return "جيد جداً";
+  return "امتياز";
+}
+
+// الوظيفة الجديدة للمشاركة
+async function shareAsPDF() {
+    if (students.length === 0) {
+        alert("السجل فارغ، لا يوجد بيانات للمشاركة");
+        return;
+    }
+
+    let shareText = "📊 *سجل درجات الطلبة - هندسة تقنيات الحاسوب*\n\n";
+    students.forEach((s, i) => {
+        shareText += `${i + 1}. الطالب: ${s.name}\n`;
+        shareText += `   المجموع: ${s.total} | التقدير: ${s.grade}\n`;
+        shareText += `   ----------------\n`;
+    });
+
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: 'سجل الدرجات',
+                text: shareText
+            });
+        } catch (err) {
+            console.log("تم إلغاء المشاركة");
+        }
+    } else {
+        alert("عذراً، متصفحك لا يدعم المشاركة المباشرة. يمكنك استخدام زر الطباعة وحفظها كـ PDF.");
+    }
+}
+
+function saveStudent() {
+  let name = document.getElementById("name").value.trim();
+  let mid = +document.getElementById("mid").value || 0;
+  let quiz = +document.getElementById("quiz").value || 0;
+  let att = +document.getElementById("attendance").value || 0;
+  let rep = +document.getElementById("reports").value || 0;
+  let midP = +document.getElementById("midPractical").value || 0;
+  let finT = +document.getElementById("finalTheory").value || 0;
+  let finP = +document.getElementById("finalPractical").value || 0;
+
+  if(!name) { alert("يرجى إدخال اسم الطالب"); return; }
+
+  let total = mid + quiz + att + rep + midP + finT + finP;
+  let grade = getGrade(total);
+
+  if(editId === null) {
+    students.push({ id: Date.now().toString(), name, mid, quiz, att, rep, midP, finT, finP, total, grade });
+  } else {
+    let index = students.findIndex(s => s.id === editId);
+    students[index] = { id: editId, name, mid, quiz, att, rep, midP, finT, finP, total, grade };
+    editId = null;
+    document.getElementById("addBtn").innerText = "حفظ البيانات";
+  }
+
+  localStorage.setItem("students", JSON.stringify(students));
+  clearInputs();
+  renderTable();
+  alert("تم الحفظ بنجاح");
+}
+
+function clearInputs() {
+  document.querySelectorAll("#page2 input").forEach(i => i.value = "");
+}
+
+function deleteStudent(id) {
+  if(confirm("هل أنت متأكد من حذف هذا الطالب؟")) {
+    students = students.filter(s => s.id !== id);
+    localStorage.setItem("students", JSON.stringify(students));
+    renderTable();
+  }
+}
+
+function editStudent(id) {
+  let s = students.find(st => st.id === id);
+  document.getElementById("name").value = s.name;
+  document.getElementById("mid").value = s.mid;
+  document.getElementById("quiz").value = s.quiz;
+  document.getElementById("attendance").value = s.att;
+  document.getElementById("reports").value = s.rep;
+  document.getElementById("midPractical").value = s.midP;
+  document.getElementById("finalTheory").value = s.finT;
+  document.getElementById("finalPractical").value = s.finP;
+  
+  editId = id;
+  document.getElementById("addBtn").innerText = "تحديث بيانات الطالب";
+  showPage('page2');
+}
+
+function renderTable() {
+  let tbody = document.querySelector("#studentsTable tbody");
+  tbody.innerHTML = "";
+  let searchVal = document.getElementById("search").value.trim().toLowerCase();
+  let filtered = students.filter(s => s.name.toLowerCase().includes(searchVal));
+
+  filtered.forEach(s => {
+    let gradeColor = "white";
+    if(s.grade === "راسب") gradeColor = "#ff4d4d";
+    else if(s.grade === "ضعيف") gradeColor = "#ffa500";
+    else if(s.grade === "قيد المعالجة") gradeColor = "#ffff00";
+    else if(s.grade === "مقبول") gradeColor = "#00ceff";
+    else if(s.grade === "متوسط") gradeColor = "#32ff7e";
+    else if(s.grade === "جيد") gradeColor = "#7efff5";
+    else if(s.grade === "جيد جداً") gradeColor = "#18dcff";
+    else if(s.grade === "امتياز") gradeColor = "#fffa65";
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${s.name}</td>
+        <td>${s.total}</td>
+        <td style="color: ${gradeColor}; font-weight: bold;">${s.grade}</td>
+        <td>
+          <button onclick="editStudent('${s.id}')">✏️</button>
+          <button class="btn-delete" onclick="deleteStudent('${s.id}')">🗑️</button>
+        </td>
+      </tr>`;
+  });
+
+  let passCount = students.filter(s => s.total >= 50).length;
+  let failCount = students.length - passCount;
+  
+  document.getElementById("totalStudents").innerText = students.length;
+  document.getElementById("passed").innerText = passCount;
+  document.getElementById("failed").innerText = failCount;
+
+  updateChart(passCount, failCount);
+}
+
+let chart;
+function updateChart(pass, fail) {
+  if(chart) chart.destroy();
+  let canvas = document.getElementById('chart');
+  if(!canvas) return;
+  let ctx = canvas.getContext('2d');
+  chart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: ['ناجحين', 'راسبين'],
+      datasets: [{
+        data: [pass, fail],
+        backgroundColor: ['#27ae60', '#d9534f'],
+        borderColor: '#fff',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { labels: { color: '#fff' } }
+      }
+    }
+  });
+}
+renderTable();
+</script>
+</body>
+</html>
